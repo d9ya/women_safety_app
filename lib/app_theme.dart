@@ -1,6 +1,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+
+
 class AppColors {
   static const purple = Color(0xFF5E35B1);
   static const purpleDark = Color(0xFF4527A0);
