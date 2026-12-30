@@ -23,16 +23,42 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+  final _name = TextEditingController();
+  final _email = TextEditingController();
   final _phone = TextEditingController();
 
   @override
   void dispose() {
+    _name.dispose();
+    _email.dispose();
     _phone.dispose();
     super.dispose();
   }
 
+  // LOGIN AND VALIDATE USER DETAILS
+
   void _sendOtp() {
+    final name = _name.text.trim();
+    final email = _email.text.trim();
     final phone = _phone.text.trim();
+
+    // FULL NAME VALIDATION
+
+    if (name.isEmpty) {
+      _showSnack(context, 'Please enter your full name');
+      return;
+    }
+
+    // EMAIL VALIDATION
+
+    if (email.isEmpty ||
+        !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+            .hasMatch(email)) {
+      _showSnack(context, 'Enter a valid email address');
+      return;
+    }
+
+    // PHONE VALIDATION
 
     if (!RegExp(r'^[0-9]{10}$').hasMatch(phone)) {
       _showSnack(context, 'Enter a valid 10-digit phone number');
@@ -41,13 +67,49 @@ class _LoginPageState extends State<LoginPage> {
 
     final formattedPhone = '+977 $phone';
 
-    if (!AppUserStore.loginWithPhone(formattedPhone)) {
+    // GET REGISTERED USER
+
+    final user = AppUserStore.getUser();
+
+    if (user == null) {
       _showSnack(
         context,
-        'No matching account found. Please create an account first.',
+        'Please create an account first.',
       );
       return;
     }
+
+    // CHECK FULL NAME
+
+    if (user.name.toLowerCase() != name.toLowerCase()) {
+      _showSnack(
+        context,
+        'Full name does not match.',
+      );
+      return;
+    }
+
+    // CHECK EMAIL
+
+    if (user.email.toLowerCase() != email.toLowerCase()) {
+      _showSnack(
+        context,
+        'Email address does not match.',
+      );
+      return;
+    }
+
+    // CHECK PHONE NUMBER
+
+    if (user.phone != formattedPhone) {
+      _showSnack(
+        context,
+        'Phone number does not match.',
+      );
+      return;
+    }
+
+    // NAVIGATE TO OTP PAGE
 
     Navigator.push(
       context,
@@ -168,6 +230,135 @@ class _LoginPageState extends State<LoginPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+
+                      // FULL NAME
+
+                      const Text(
+                        'Full name',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.text,
+                        ),
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      TextField(
+                        controller: _name,
+                        keyboardType: TextInputType.name,
+                        decoration: InputDecoration(
+                          hintText: 'Enter your full name',
+                          hintStyle: TextStyle(
+                            color: AppColors.muted.withOpacity(0.65),
+                            fontSize: 14,
+                          ),
+                          filled: true,
+                          fillColor: Colors.white,
+                          prefixIcon: const Icon(
+                            Icons.person_outline,
+                            color: AppColors.purple,
+                            size: 20,
+                          ),
+                          contentPadding:
+                              const EdgeInsets.symmetric(
+                            vertical: 16,
+                            horizontal: 12,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(13),
+                            borderSide: const BorderSide(
+                              color: AppColors.border,
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(13),
+                            borderSide: const BorderSide(
+                              color: AppColors.border,
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(13),
+                            borderSide: const BorderSide(
+                              color: AppColors.purple,
+                              width: 1.6,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 22),
+
+                      // EMAIL ADDRESS
+
+                      const Text(
+                        'Email address',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.text,
+                        ),
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      const Text(
+                        'Enter your registered email address.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.muted,
+                        ),
+                      ),
+
+                      const SizedBox(height: 18),
+
+                      TextField(
+                        controller: _email,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: InputDecoration(
+                          hintText: 'example@gmail.com',
+                          hintStyle: TextStyle(
+                            color: AppColors.muted.withOpacity(0.65),
+                            fontSize: 14,
+                          ),
+                          filled: true,
+                          fillColor: Colors.white,
+                          prefixIcon: const Icon(
+                            Icons.email_outlined,
+                            color: AppColors.purple,
+                            size: 20,
+                          ),
+                          contentPadding:
+                              const EdgeInsets.symmetric(
+                            vertical: 16,
+                            horizontal: 12,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(13),
+                            borderSide: const BorderSide(
+                              color: AppColors.border,
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(13),
+                            borderSide: const BorderSide(
+                              color: AppColors.border,
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(13),
+                            borderSide: const BorderSide(
+                              color: AppColors.purple,
+                              width: 1.6,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 22),
+
+                      // PHONE NUMBER
+
                       const Text(
                         'Phone number',
                         style: TextStyle(
@@ -238,7 +429,8 @@ class _LoginPageState extends State<LoginPage> {
                                   color: AppColors.purple,
                                   size: 20,
                                 ),
-                                contentPadding: const EdgeInsets.symmetric(
+                                contentPadding:
+                                    const EdgeInsets.symmetric(
                                   vertical: 16,
                                   horizontal: 12,
                                 ),
@@ -294,8 +486,13 @@ class _LoginPageState extends State<LoginPage> {
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
+
                               SizedBox(width: 10),
-                              Icon(Icons.arrow_forward_rounded, size: 20),
+
+                              Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 20,
+                              ),
                             ],
                           ),
                         ),
@@ -311,7 +508,9 @@ class _LoginPageState extends State<LoginPage> {
                             size: 15,
                             color: AppColors.green,
                           ),
+
                           SizedBox(width: 6),
+
                           Text(
                             'Your information is kept secure.',
                             style: TextStyle(

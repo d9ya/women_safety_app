@@ -23,6 +23,7 @@ class SignupPage extends StatefulWidget {
 
 class _SignupPageState extends State<SignupPage> {
   final _name = TextEditingController();
+  final _email = TextEditingController();
   final _phone = TextEditingController();
   final _blood = TextEditingController();
   final _pin = TextEditingController();
@@ -30,6 +31,7 @@ class _SignupPageState extends State<SignupPage> {
   @override
   void dispose() {
     _name.dispose();
+    _email.dispose();
     _phone.dispose();
     _blood.dispose();
     _pin.dispose();
@@ -38,12 +40,20 @@ class _SignupPageState extends State<SignupPage> {
 
   void _create() {
     final name = _name.text.trim();
+    final email = _email.text.trim();
     final phone = _phone.text.trim();
     final blood = _blood.text.trim();
     final pin = _pin.text.trim();
 
     if (name.isEmpty) {
       _showSnack(context, 'Please enter your full name');
+      return;
+    }
+
+    if (email.isEmpty ||
+        !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+            .hasMatch(email)) {
+      _showSnack(context, 'Enter a valid email address');
       return;
     }
 
@@ -60,6 +70,7 @@ class _SignupPageState extends State<SignupPage> {
     AppUserStore.saveUser(
       AppUser(
         name: name,
+        email: email,
         phone: '+977 $phone',
         bloodGroup: blood.isEmpty ? 'Not provided' : blood,
       ),
@@ -286,6 +297,18 @@ class _SignupPageState extends State<SignupPage> {
                         icon: Icons.person_outline,
                         controller: _name,
                         keyboardType: TextInputType.name,
+                      ),
+
+                      const SizedBox(height: 15),
+
+                      // EMAIL ADDRESS
+
+                      _buildField(
+                        label: 'Email address',
+                        hint: 'example@gmail.com',
+                        icon: Icons.email_outlined,
+                        controller: _email,
+                        keyboardType: TextInputType.emailAddress,
                       ),
 
                       const SizedBox(height: 15),
